@@ -354,7 +354,7 @@ componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.toastT); c
 startTimer() {
 clearInterval(this.timer);
 const v = this.props.velocidad ?? 'normal';
-const ms = v === 'lenta' ? 3600 : v === 'rápida' ? 1200 : 2200;
+const ms = 5 * 60 * 1000;
 this.timer = setInterval(() => this.tick(), ms);
 }
 fmtTime(m) { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
@@ -365,7 +365,7 @@ tick() {
 const s = this.state;
 if (!s.running) return;
 const sen = s.mode === 'senales';
-let clock = s.clock + 1 + Math.floor(Math.random() * 3);
+let clock = s.clock + 5;
 let logs = s.logs;
 let sig = null;
 if (sen) {
@@ -423,7 +423,7 @@ if (!s.goldSaved || !s.slots.some((x) => x)) { this.setState({ warn: 'Seleccione
 if (!s.cfgSaved) { this.showToast('Primero toca CONFIGURAR y guarda.'); return; }
 const hora = this.fmtTime(s.clock);
 this.setState({ running: true, status: 'operando', mode: 'estrategia', activo: s.goldAsset, profit: 0, trades: [], mg: 0, sigTab: 'ops',
-logs: this.log([], hora, 'Bot iniciado · Estrategia Gold C+ en ' + s.goldAsset, 'gold') });
+logs: this.log([], hora, 'Bot iniciado · Estrategia Gold C+ en ' + s.goldAsset + ' · próxima operación en 5 minutos', 'gold') });
 }
 startSenales() {
 const s = this.state;
@@ -433,7 +433,7 @@ if (!s.cfgSaved) { this.showToast('Primero toca CONFIGURAR y guarda.'); return; 
 const hora = this.fmtTime(s.clock);
 const p = s.signals[0][0].split(':');
 this.setState({ running: true, status: 'operando', mode: 'senales', sigIdx: 0, profit: 0, trades: [], mg: 0, sigTab: 'ops', slots: [true,false,false,false,false,false,false,false,false,false,false,false], goldAsset: 'EURUSD-OTC', goldSaved: false, warn: '', clock: (+p[0]) * 60 + (+p[1]) - 1,
-logs: this.log([], hora, 'Bot iniciado · operando ' + s.signals.length + ' señales en ' + s.activo, 'gold') });
+logs: this.log([], hora, 'Bot iniciado · operando ' + s.signals.length + ' señales en ' + s.activo + ' · próxima operación en 5 minutos', 'gold') });
 }
 setCfg(key, delta, min, max) {
 const cfg = Object.assign({}, this.state.cfg);
