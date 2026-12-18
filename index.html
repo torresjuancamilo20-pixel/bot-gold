@@ -251,10 +251,11 @@ button{font-family:inherit;cursor:pointer}
 </sc-if>
 
 <sc-if value="{{showEstrat}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 7; background: rgba(0,0,0,0.72); padding: 120px 50px">
+<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 7; background: rgba(0,0,0,0.72); padding: 90px 50px">
 <div style="background: #000; border: 1px solid #555; padding: 12px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 15px; color: #EDEDED">ESTRATEGIAS</span><button type="button" onClick="{{closeModal}}" aria-label="Cerrar" style="width: 44px; height: 36px; border: none; border-radius: 2px; background: {{accent}}; color: #111; font-size: 15px">X</button></div>
-<button type="button" onClick="{{openGold}}" style="min-height: 120px; border: none; border-radius: 2px; background: {{accent}}; color: #111; font-size: 20px; font-weight: 700">GOLD</button>
+<button type="button" onClick="{{openGold}}" style="min-height: 96px; border: none; border-radius: 2px; background: {{accent}}; color: #111; font-size: 20px; font-weight: 700">GOLD</button>
+<button type="button" onClick="{{openGoldEx}}" style="min-height: 96px; border: none; border-radius: 2px; background: {{accent}}; color: #111; font-size: 20px; font-weight: 700">GOLD EXCLUSIVE</button>
 </div>
 </div>
 </sc-if>
@@ -262,7 +263,7 @@ button{font-family:inherit;cursor:pointer}
 <sc-if value="{{showGold}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 7; background: rgba(0,0,0,0.72); padding: 14px 10px">
 <div style="background: #000; border: 1px solid #555; padding: 12px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #EDEDED">CONFIGURACIÓN DE LA ESTRATEGIA GOLD</span><button type="button" onClick="{{closeModal}}" aria-label="Cerrar" style="width: 44px; height: 36px; flex: none; border: none; border-radius: 2px; background: {{accent}}; color: #111; font-size: 15px">X</button></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; color: #EDEDED">CONFIGURACIÓN DE LA ESTRATEGIA {{stratName}}</span><button type="button" onClick="{{closeModal}}" aria-label="Cerrar" style="width: 44px; height: 36px; flex: none; border: none; border-radius: 2px; background: {{accent}}; color: #111; font-size: 15px">X</button></div>
 <div class="bg-scroll" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 420px; overflow-y: auto">
 <sc-for list="{{slots}}" as="sl" hint-placeholder-count="12">
 <div style="background: #161616; border-radius: 6px; padding: 10px 8px">
@@ -342,7 +343,7 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 this.state = {
-screen: 'login', email: '', pass: '', loginMsg: '', menuOpen: false, tab: 'inicio', signals: [], sigModal: null, sigPhase: 'empty', sigProgress: 0, sigSaved: false, sigDialog: false, cfgSaved: false, sigIdx: 0, mode: 'estrategia', sigTab: 'ops', slots: [true,false,false,false,false,false,false,false,false,false,false,false], goldAsset: 'EURUSD-OTC', goldSaved: false, warn: '', running: false, status: 'detenido', profit: 0, trades: [], logs: [], mg: 0, clock: 609, toast: '',
+screen: 'login', email: '', pass: '', loginMsg: '', menuOpen: false, tab: 'inicio', signals: [], sigModal: null, sigPhase: 'empty', sigProgress: 0, sigSaved: false, sigDialog: false, cfgSaved: false, sigIdx: 0, mode: 'estrategia', sigTab: 'ops', slots: [true,false,false,false,false,false,false,false,false,false,false,false], goldAsset: 'EURUSD-OTC', goldSaved: false, strat: 'GOLD', warn: '', running: false, status: 'detenido', profit: 0, trades: [], logs: [], mg: 0, clock: 609, toast: '',
 activo: 'EUR/JPY',
 cfg: { stopWin: 80, stopLoss: 150, entrada: 50, payout: 80, periodo: 15, martingale: 1, antes: 30 },
 cuenta: 'real', schedOn: false, schedHour: '10:00'
@@ -423,7 +424,7 @@ if (!s.goldSaved || !s.slots.some((x) => x)) { this.setState({ warn: 'Seleccione
 if (!s.cfgSaved) { this.showToast('Primero toca CONFIGURAR y guarda.'); return; }
 const hora = this.fmtTime(s.clock);
 this.setState({ running: true, status: 'operando', mode: 'estrategia', activo: s.goldAsset, profit: 0, trades: [], mg: 0, sigTab: 'ops',
-logs: this.log([], hora, 'Bot iniciado · Estrategia Gold C+ en ' + s.goldAsset + ' · próxima operación en 5 minutos', 'gold') });
+logs: this.log([], hora, 'Bot iniciado · Estrategia ' + (s.strat === 'GOLD EXCLUSIVE' ? 'Gold Exclusive' : 'Gold C+') + ' en ' + s.goldAsset + ' · próxima operación en 5 minutos', 'gold') });
 }
 startSenales() {
 const s = this.state;
@@ -432,7 +433,7 @@ if (!s.sigSaved) { this.showToast('Primero toca SEÑALES GOLD, sincroniza y guar
 if (!s.cfgSaved) { this.showToast('Primero toca CONFIGURAR y guarda.'); return; }
 const hora = this.fmtTime(s.clock);
 const p = s.signals[0][0].split(':');
-this.setState({ running: true, status: 'operando', mode: 'senales', sigIdx: 0, profit: 0, trades: [], mg: 0, sigTab: 'ops', slots: [true,false,false,false,false,false,false,false,false,false,false,false], goldAsset: 'EURUSD-OTC', goldSaved: false, warn: '', clock: (+p[0]) * 60 + (+p[1]) - 1,
+this.setState({ running: true, status: 'operando', mode: 'senales', sigIdx: 0, profit: 0, trades: [], mg: 0, sigTab: 'ops', clock: (+p[0]) * 60 + (+p[1]) - 1,
 logs: this.log([], hora, 'Bot iniciado · operando ' + s.signals.length + ' señales en ' + s.activo + ' · próxima operación en 5 minutos', 'gold') });
 }
 setCfg(key, delta, min, max) {
@@ -471,6 +472,7 @@ inc: () => this.setCfg(key, step, min, max)
 });
 const usd = (v) => '$' + v;
 const go = (tab) => () => this.setState({ tab, menuOpen: false });
+const stratOpt = s.strat === 'GOLD EXCLUSIVE' ? 'Gold Exclusive' : 'Gold C+';
 return {
 accent,
 isLogin: s.screen === 'login', isApp: s.screen === 'app',
@@ -507,14 +509,16 @@ closeModal: () => this.setState({ sigModal: null, sigDialog: false }),
 startSenales: () => this.startSenales(),
 startBot: () => s.tab === 'panel' ? this.startEstrategia() : this.startSenales(),
 openEstrat: () => this.setState({ sigModal: 'estrat' }),
-openGold: () => this.setState({ sigModal: 'gold' }),
+openGold: () => this.setState({ sigModal: 'gold', strat: 'GOLD', goldSaved: s.strat === 'GOLD' && s.goldSaved }),
+openGoldEx: () => this.setState({ sigModal: 'gold', strat: 'GOLD EXCLUSIVE', goldSaved: s.strat === 'GOLD EXCLUSIVE' && s.goldSaved }),
+stratName: s.strat,
 showEstrat: s.sigModal === 'estrat', showGold: s.sigModal === 'gold',
-slots: s.slots.map((on, i) => ({ n: i + 1, label: on ? 'Gold C+' : 'DESACTIVADO', style: on ? 'color: ' + accent + '; font-weight: 700' : 'color: #CFCFCF',
+slots: s.slots.map((on, i) => ({ n: i + 1, label: on ? stratOpt : 'DESACTIVADO', style: on ? 'color: ' + accent + '; font-weight: 700' : 'color: #CFCFCF',
 toggle: () => { const sl = s.slots.slice(); sl[i] = !sl[i]; this.setState({ slots: sl, goldSaved: false }); } })),
 goldAsset: s.goldAsset, assetOptions: ASSETS,
 onAsset: (e) => this.setState({ goldAsset: e.target.value, goldSaved: false }),
 reiniciar: () => this.setState({ slots: s.slots.map(() => false), goldSaved: false }),
-guardarAjustes: () => { if (!s.slots.some((x) => x)) { this.setState({ warn: 'Seleccione el método de operación!' }); return; } this.setState({ goldSaved: true, sigModal: null }); this.showToast('Ajustes guardados · ' + s.slots.filter((x) => x).length + ' Gold C+ en ' + s.goldAsset + '. Ahora toca CONFIGURAR.'); },
+guardarAjustes: () => { if (!s.slots.some((x) => x)) { this.setState({ warn: 'Seleccione el método de operación!' }); return; } this.setState({ goldSaved: true, sigModal: null }); this.showToast('Ajustes guardados · ' + s.slots.filter((x) => x).length + ' ' + stratOpt + ' en ' + s.goldAsset + '. Ahora toca CONFIGURAR.'); },
 warnDialog: !!s.warn, warnText: s.warn, closeWarn: () => this.setState({ warn: '' }),
 stopBot: () => { if (!s.running) { this.showToast('El bot no está operando.'); return; } this.setState({ running: false, status: 'detenido', logs: this.log(s.logs, this.fmtTime(s.clock), 'Bot detenido por el usuario.', 'info') }); },
 startRing: (s.tab === 'panel' ? s.goldSaved : s.sigSaved) && s.cfgSaved && !s.running ? 'outline: 3px solid #FFF; outline-offset: 2px' : '',
